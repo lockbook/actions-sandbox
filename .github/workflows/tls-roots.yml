@@ -11,6 +11,20 @@ on:
         description: lockbook/lockbook ref with the change
         required: true
         type: string
+      matrix:
+        description: runners to compare on
+        type: string
+        default: >-
+          [{"os":"ubuntu-latest","trust":"linux"},
+          {"os":"ubuntu-24.04-arm","trust":"linux"},
+          {"os":"windows-latest","trust":"windows","rustflags":"-l advapi32"},
+          {"os":"windows-11-arm","trust":"windows","rustflags":"-l advapi32","server_target":"x86_64-pc-windows-msvc"},
+          {"os":"macos-latest","trust":"macos"},
+          {"os":"macos-15-intel","trust":"macos"}]
+      android:
+        description: build the android library
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -20,13 +34,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { os: ubuntu-latest, trust: linux }
-          - { os: ubuntu-24.04-arm, trust: linux }
-          - { os: windows-latest, trust: windows, rustflags: "-l advapi32" }
-          - { os: windows-11-arm, trust: windows, rustflags: "-l advapi32" }
-          - { os: macos-latest, trust: macos }
-          - { os: macos-15-intel, trust: macos }
+        include: ${{ fromJSON(inputs.matrix) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
     defaults:
@@ -78,9 +86,18 @@ jobs:
           mkdir -p libs/lb/lb-rs/examples ../bin/head
           cp ../probes/roots_probe.rs libs/lb/lb-rs/examples/
           cargo build --release --locked -p lockbook
-          cargo build --release --locked -p lockbook-server
-          cargo build --release --locked -p lb-rs --example roots_probe
-          cp "$CARGO_TARGET_DIR/release/lockbook$ext" "$CARGO_TARGET_DIR/release/lockbook-server$ext" "$CARGO_TARGET_DIR/release/examples/roots_probe$ext" ../bin/head/
+          cp "$CARGO_TARGET_DIR/release/lockbook$ext" ../bin/head/
+          st="${{ matrix.server_target }}"; out="$CARGO_TARGET_DIR/release"
+          if [ -n "$st" ]; then
+            rustup target add "$st"
+            out="$CARGO_TARGET_DIR/$st/release"
+            cargo build --release --locked --target "$st" -p lockbook-server
+            cargo build --release --locked --target "$st" -p lb-rs --example roots_probe
+          else
+            cargo build --release --locked -p lockbook-server
+            cargo build --release --locked -p lb-rs --example roots_probe
+          fi
+          cp "$out/lockbook-server$ext" "$out/examples/roots_probe$ext" ../bin/head/
           ls -l ../bin/base ../bin/head
 
       - name: Start server and compare
@@ -120,6 +137,7 @@ jobs:
           if-no-files-found: ignore
 
   android:
+    if: inputs.android
     strategy:
       fail-fast: false
       matrix:

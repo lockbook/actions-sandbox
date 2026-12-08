@@ -100,6 +100,7 @@ echo "== SSL_CERT_FILE pointing nowhere: head still works"
 SSL_CERT_FILE="$W/missing.pem" expect ok "head sync, missing SSL_CERT_FILE" lb http-head "$HEAD" sync
 
 echo "== timings over plain http, alternating builds"
+unset SSL_CERT_FILE
 for cmd in "list" "sync" "account status"; do
   $PY "$HERE/timeit.py" "${ROUNDS:-15}" "$cmd" "$W/http-base" "$BASE" "$W/http-head" "$HEAD" $cmd
 done
