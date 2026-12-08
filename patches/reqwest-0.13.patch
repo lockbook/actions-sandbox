@@ -1,5 +1,5 @@
 diff --git a/Cargo.lock b/Cargo.lock
-index ccab5112b..9d34576aa 100644
+index ccab5112b..4a3fa1f55 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -165,7 +165,7 @@ checksum = "b169f7a6d4742236a0a00c541b845991d0ac43e546831af1249753ab4c3aa3a0"
@@ -428,7 +428,17 @@ index ccab5112b..9d34576aa 100644
  ]
  
  [[package]]
-@@ -4362,7 +4547,7 @@ dependencies = [
+@@ -4347,7 +4532,9 @@ name = "lb-java"
+ version = "26.12.4"
+ dependencies = [
+  "jni 0.21.1",
++ "jni 0.22.4",
+  "lb-rs",
++ "rustls-platform-verifier",
+  "serde_json",
+ ]
+ 
+@@ -4362,7 +4549,7 @@ dependencies = [
   "lazy_static",
   "macaroon",
   "prometheus",
@@ -437,7 +447,7 @@ index ccab5112b..9d34576aa 100644
   "serde",
   "serde_json",
   "tokio",
-@@ -4396,7 +4581,7 @@ dependencies = [
+@@ -4396,7 +4583,7 @@ dependencies = [
   "getrandom 0.2.17",
   "glam",
   "hmac 0.11.0",
@@ -446,7 +456,7 @@ index ccab5112b..9d34576aa 100644
   "indexmap 2.14.2",
   "itertools 0.10.5",
   "libc",
-@@ -4404,7 +4589,7 @@ dependencies = [
+@@ -4404,7 +4591,7 @@ dependencies = [
   "nucleo",
   "qrcode-generator",
   "rand 0.8.7",
@@ -455,7 +465,7 @@ index ccab5112b..9d34576aa 100644
   "serde",
   "serde_bytes",
   "serde_json",
-@@ -4442,7 +4627,7 @@ dependencies = [
+@@ -4442,7 +4629,7 @@ dependencies = [
   "hex",
   "jsonwebtoken 9.3.1",
   "regex",
@@ -464,7 +474,7 @@ index ccab5112b..9d34576aa 100644
   "serde",
   "serde_json",
   "sha2 0.10.9",
-@@ -4701,7 +4886,7 @@ dependencies = [
+@@ -4701,7 +4888,7 @@ dependencies = [
   "pagerduty-rs",
   "prometheus",
   "prometheus-static-metric",
@@ -473,7 +483,7 @@ index ccab5112b..9d34576aa 100644
   "semver",
   "serde",
   "serde_json",
-@@ -4781,6 +4966,12 @@ version = "0.16.4"
+@@ -4781,6 +4968,12 @@ version = "0.16.4"
  source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "7f66e8d5d03f609abc3a39e6f08e4164ebf1447a732906d39eb9b99b7919ef39"
  
@@ -486,7 +496,7 @@ index ccab5112b..9d34576aa 100644
  [[package]]
  name = "lyon"
  version = "1.0.19"
-@@ -5200,7 +5391,7 @@ dependencies = [
+@@ -5200,7 +5393,7 @@ dependencies = [
   "bytes",
   "encoding_rs",
   "futures-util",
@@ -495,7 +505,7 @@ index ccab5112b..9d34576aa 100644
   "httparse",
   "log",
   "memchr",
-@@ -5404,7 +5595,7 @@ version = "0.50.3"
+@@ -5404,7 +5597,7 @@ version = "0.50.3"
  source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "7957b9740744892f114936ab4a57b3f487491bbeafaf8083688b16841a4240e5"
  dependencies = [
@@ -504,7 +514,7 @@ index ccab5112b..9d34576aa 100644
  ]
  
  [[package]]
-@@ -5898,6 +6089,12 @@ version = "0.1.5"
+@@ -5898,6 +6091,12 @@ version = "0.1.5"
  source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "ff011a302c396a5197692431fc1948019154afc178baf7d8e37367442a4601cf"
  
@@ -517,7 +527,7 @@ index ccab5112b..9d34576aa 100644
  [[package]]
  name = "orbclient"
  version = "0.3.47"
-@@ -5933,7 +6130,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -5933,7 +6132,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "7d8fae84b431384b68627d0f9b3b1245fcf9f46f6c0e3dc902e9dce64edd1967"
  dependencies = [
   "libc",
@@ -526,7 +536,7 @@ index ccab5112b..9d34576aa 100644
  ]
  
  [[package]]
-@@ -5951,7 +6148,7 @@ version = "0.1.6"
+@@ -5951,7 +6150,7 @@ version = "0.1.6"
  source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "bd10bab2b6df910bbe6c4987d76aa4221235103d9a9c000cfabcee6a6abc8f7a"
  dependencies = [
@@ -535,7 +545,7 @@ index ccab5112b..9d34576aa 100644
   "serde",
   "time",
   "url 2.5.8",
-@@ -6556,7 +6753,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -6556,7 +6755,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "9d1fe60d06143b2430aa532c94cfe9e29783047f06c0d7fd359a9a51b729fa25"
  dependencies = [
   "cfg-if",
@@ -544,7 +554,7 @@ index ccab5112b..9d34576aa 100644
   "opaque-debug",
   "universal-hash",
  ]
-@@ -6819,6 +7016,63 @@ dependencies = [
+@@ -6819,6 +7018,63 @@ dependencies = [
   "memchr",
  ]
  
@@ -608,7 +618,7 @@ index ccab5112b..9d34576aa 100644
  [[package]]
  name = "quote"
  version = "1.0.47"
-@@ -6851,7 +7105,7 @@ dependencies = [
+@@ -6851,7 +7107,7 @@ dependencies = [
   "rand_chacha 0.2.2",
   "rand_core 0.5.1",
   "rand_hc",
@@ -617,7 +627,7 @@ index ccab5112b..9d34576aa 100644
  ]
  
  [[package]]
-@@ -6875,6 +7129,17 @@ dependencies = [
+@@ -6875,6 +7131,17 @@ dependencies = [
   "rand_core 0.9.5",
  ]
  
@@ -635,7 +645,7 @@ index ccab5112b..9d34576aa 100644
  [[package]]
  name = "rand_chacha"
  version = "0.2.2"
-@@ -6932,6 +7197,12 @@ dependencies = [
+@@ -6932,6 +7199,12 @@ dependencies = [
   "getrandom 0.3.4",
  ]
  
@@ -648,7 +658,7 @@ index ccab5112b..9d34576aa 100644
  [[package]]
  name = "rand_hc"
  version = "0.2.0"
-@@ -6950,6 +7221,15 @@ dependencies = [
+@@ -6950,6 +7223,15 @@ dependencies = [
   "rand_core 0.5.1",
  ]
  
@@ -664,7 +674,7 @@ index ccab5112b..9d34576aa 100644
  [[package]]
  name = "range-alloc"
  version = "0.1.3"
-@@ -7171,11 +7451,11 @@ dependencies = [
+@@ -7171,11 +7453,11 @@ dependencies = [
   "encoding_rs",
   "futures-core",
   "futures-util",
@@ -681,7 +691,7 @@ index ccab5112b..9d34576aa 100644
   "ipnet",
   "js-sys",
   "log",
-@@ -7184,27 +7464,68 @@ dependencies = [
+@@ -7184,27 +7466,68 @@ dependencies = [
   "once_cell",
   "percent-encoding 2.3.2",
   "pin-project-lite",
@@ -757,7 +767,7 @@ index ccab5112b..9d34576aa 100644
  [[package]]
  name = "resvg"
  version = "0.47.0"
-@@ -7428,7 +7749,7 @@ dependencies = [
+@@ -7428,7 +7751,7 @@ dependencies = [
   "errno",
   "libc",
   "linux-raw-sys 0.12.1",
@@ -766,7 +776,7 @@ index ccab5112b..9d34576aa 100644
  ]
  
  [[package]]
-@@ -7439,20 +7760,46 @@ checksum = "3f56a14d1f48b391359b22f731fd4bd7e43c97f3c50eee276f3aa09c94784d3e"
+@@ -7439,20 +7762,46 @@ checksum = "3f56a14d1f48b391359b22f731fd4bd7e43c97f3c50eee276f3aa09c94784d3e"
  dependencies = [
   "log",
   "ring 0.17.14",
@@ -816,7 +826,7 @@ index ccab5112b..9d34576aa 100644
  ]
  
  [[package]]
-@@ -7464,6 +7811,43 @@ dependencies = [
+@@ -7464,6 +7813,43 @@ dependencies = [
   "base64 0.21.7",
  ]
  
@@ -860,7 +870,7 @@ index ccab5112b..9d34576aa 100644
  [[package]]
  name = "rustls-webpki"
  version = "0.101.7"
-@@ -7474,6 +7858,18 @@ dependencies = [
+@@ -7474,6 +7860,18 @@ dependencies = [
   "untrusted 0.9.0",
  ]
  
@@ -879,7 +889,7 @@ index ccab5112b..9d34576aa 100644
  [[package]]
  name = "rustversion"
  version = "1.0.23"
-@@ -7602,7 +7998,20 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -7602,7 +8000,20 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "897b2245f0b511c87893af39b033e5ca9cce68824c4d7e7630b5a1d339658d02"
  dependencies = [
   "bitflags 2.13.1",
@@ -901,7 +911,7 @@ index ccab5112b..9d34576aa 100644
   "core-foundation-sys",
   "libc",
   "security-framework-sys",
-@@ -7801,7 +8210,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -7801,7 +8212,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "a978451301f4db1d02937a4ab3ccce137717b81826e79b7d49ffe3244a13c3b8"
  dependencies = [
   "cfg-if",
@@ -910,7 +920,7 @@ index ccab5112b..9d34576aa 100644
   "digest 0.10.7",
  ]
  
-@@ -7813,7 +8222,7 @@ checksum = "4d58a1e1bf39749807d89cf2d98ac2dfa0ff1cb3faa38fbb64dd88ac8013d800"
+@@ -7813,7 +8224,7 @@ checksum = "4d58a1e1bf39749807d89cf2d98ac2dfa0ff1cb3faa38fbb64dd88ac8013d800"
  dependencies = [
   "block-buffer 0.9.0",
   "cfg-if",
@@ -919,7 +929,7 @@ index ccab5112b..9d34576aa 100644
   "digest 0.9.0",
   "opaque-debug",
  ]
-@@ -7825,7 +8234,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -7825,7 +8236,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "a7507d819769d01a365ab707794a4084392c824f54a7a6a7862f8c3d0892b283"
  dependencies = [
   "cfg-if",
@@ -928,7 +938,7 @@ index ccab5112b..9d34576aa 100644
   "digest 0.10.7",
  ]
  
-@@ -8105,7 +8514,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -8105,7 +8516,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "c3d1e2c7f27f8d4cb10542a02c49005dbd6e93095799d6f3be745fae9f8fedd4"
  dependencies = [
   "libc",
@@ -937,7 +947,7 @@ index ccab5112b..9d34576aa 100644
  ]
  
  [[package]]
-@@ -8126,8 +8535,8 @@ version = "0.4.2"
+@@ -8126,8 +8537,8 @@ version = "0.4.2"
  source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "0d204abcbdf8e88729306a8d0ca01a79d8a49969fe1f84696909d6dbc4321c1a"
  dependencies = [
@@ -948,7 +958,7 @@ index ccab5112b..9d34576aa 100644
  ]
  
  [[package]]
-@@ -8167,7 +8576,7 @@ dependencies = [
+@@ -8167,7 +8578,7 @@ dependencies = [
   "cfg-if",
   "libc",
   "psm",
@@ -957,7 +967,7 @@ index ccab5112b..9d34576aa 100644
  ]
  
  [[package]]
-@@ -8278,9 +8687,9 @@ dependencies = [
+@@ -8278,9 +8689,9 @@ dependencies = [
  
  [[package]]
  name = "subtle"
@@ -969,7 +979,7 @@ index ccab5112b..9d34576aa 100644
  
  [[package]]
  name = "svgtypes"
-@@ -8348,6 +8757,15 @@ version = "0.1.2"
+@@ -8348,6 +8759,15 @@ version = "0.1.2"
  source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "2047c6ded9c721764247e62cd3b03c09ffc529b2ba5b10ec482ae507a4a70160"
  
@@ -985,7 +995,7 @@ index ccab5112b..9d34576aa 100644
  [[package]]
  name = "synstructure"
  version = "0.12.6"
-@@ -8387,8 +8805,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -8387,8 +8807,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "ba3a3adc5c275d719af8cb4272ea1c4a6d668a777f37e115f6d11ddbc1c8e0e7"
  dependencies = [
   "bitflags 1.3.2",
@@ -1007,7 +1017,7 @@ index ccab5112b..9d34576aa 100644
  ]
  
  [[package]]
-@@ -8401,6 +8830,16 @@ dependencies = [
+@@ -8401,6 +8832,16 @@ dependencies = [
   "libc",
  ]
  
@@ -1024,7 +1034,7 @@ index ccab5112b..9d34576aa 100644
  [[package]]
  name = "tempfile"
  version = "3.27.0"
-@@ -8408,10 +8847,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -8408,10 +8849,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
  dependencies = [
   "fastrand",
@@ -1037,7 +1047,7 @@ index ccab5112b..9d34576aa 100644
  ]
  
  [[package]]
-@@ -8689,19 +9128,17 @@ version = "0.24.1"
+@@ -8689,19 +9130,17 @@ version = "0.24.1"
  source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "c28327cf380ac148141087fbfb9de9d7bd4e84ab5d2c28fbc911d753de8a7081"
  dependencies = [
@@ -1062,7 +1072,7 @@ index ccab5112b..9d34576aa 100644
   "tokio",
  ]
  
-@@ -8838,6 +9275,45 @@ version = "0.1.2"
+@@ -8838,6 +9277,45 @@ version = "0.1.2"
  source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "5d99f8c9a7727884afe522e9bd5edbfc91a3312b36a77b5fb8926e4c31a41801"
  
@@ -1108,7 +1118,7 @@ index ccab5112b..9d34576aa 100644
  [[package]]
  name = "tower-service"
  version = "0.3.3"
-@@ -9428,7 +9904,7 @@ dependencies = [
+@@ -9428,7 +9906,7 @@ dependencies = [
   "byteorder",
   "bytes",
   "data-encoding",
@@ -1117,7 +1127,7 @@ index ccab5112b..9d34576aa 100644
   "httparse",
   "log",
   "rand 0.8.7",
-@@ -10008,9 +10484,9 @@ dependencies = [
+@@ -10008,9 +10486,9 @@ dependencies = [
  
  [[package]]
  name = "want"
@@ -1129,7 +1139,7 @@ index ccab5112b..9d34576aa 100644
  dependencies = [
   "try-lock",
  ]
-@@ -10025,8 +10501,8 @@ dependencies = [
+@@ -10025,8 +10503,8 @@ dependencies = [
   "futures-channel",
   "futures-util",
   "headers",
@@ -1140,7 +1150,7 @@ index ccab5112b..9d34576aa 100644
   "log",
   "mime",
   "mime_guess",
-@@ -10039,7 +10515,7 @@ dependencies = [
+@@ -10039,7 +10517,7 @@ dependencies = [
   "serde_json",
   "serde_urlencoded",
   "tokio",
@@ -1149,7 +1159,7 @@ index ccab5112b..9d34576aa 100644
   "tokio-stream",
   "tokio-tungstenite",
   "tokio-util",
-@@ -10126,9 +10602,9 @@ dependencies = [
+@@ -10126,9 +10604,9 @@ dependencies = [
  
  [[package]]
  name = "wasm-streams"
@@ -1161,7 +1171,7 @@ index ccab5112b..9d34576aa 100644
  dependencies = [
   "futures-util",
   "js-sys",
-@@ -10320,6 +10796,15 @@ dependencies = [
+@@ -10320,6 +10798,15 @@ dependencies = [
   "web-sys",
  ]
  
@@ -1177,7 +1187,7 @@ index ccab5112b..9d34576aa 100644
  [[package]]
  name = "webpki-roots"
  version = "0.25.4"
-@@ -10641,6 +11126,17 @@ dependencies = [
+@@ -10641,6 +11128,17 @@ dependencies = [
   "windows-link",
  ]
  
@@ -1195,7 +1205,7 @@ index ccab5112b..9d34576aa 100644
  [[package]]
  name = "windows-result"
  version = "0.4.1"
-@@ -10980,7 +11476,7 @@ dependencies = [
+@@ -10980,7 +11478,7 @@ dependencies = [
   "calloop 0.13.0",
   "cfg_aliases",
   "concurrent-queue",
@@ -1204,7 +1214,7 @@ index ccab5112b..9d34576aa 100644
   "core-graphics",
   "cursor-icon",
   "dpi",
-@@ -11156,7 +11652,7 @@ dependencies = [
+@@ -11156,7 +11654,7 @@ dependencies = [
   "raw-window-handle",
   "rayon",
   "regex",
@@ -1213,7 +1223,7 @@ index ccab5112b..9d34576aa 100644
   "resvg",
   "roxmltree 0.21.1",
   "saphyr-parser",
-@@ -11416,13 +11912,13 @@ dependencies = [
+@@ -11416,13 +11914,13 @@ dependencies = [
   "async-trait",
   "base64 0.13.1",
   "futures",
@@ -1231,6 +1241,85 @@ index ccab5112b..9d34576aa 100644
   "rustls-pemfile",
   "seahash",
   "serde",
+diff --git a/clients/android/app/build.gradle b/clients/android/app/build.gradle
+index d23381158..e64e3cbe1 100644
+--- a/clients/android/app/build.gradle
++++ b/clients/android/app/build.gradle
+@@ -110,8 +110,40 @@ task printVersionCode {
+     }
+ }
+ 
++abstract class RustlsVersion implements ValueSource<String, RustlsVersion.Params> {
++    interface Params extends ValueSourceParameters {
++        RegularFileProperty getLockFile()
++    }
++
++    static final String CRATE_NAME = "rustls-platform-verifier-android"
++
++    @Override
++    String obtain() {
++        def lines = parameters.lockFile.get().asFile.readLines()
++        def idx = lines.findIndexOf { it.trim() == "name = \"$CRATE_NAME\"" }
++        def version = idx < 0 ? null : lines.drop(idx + 1)
++            .find { it.stripLeading().startsWith("version = ") }
++            ?.find(/"([^"]*)"/) { match, v -> v }
++        if (!version) throw new GradleException("$CRATE_NAME not found in Cargo.lock")
++        return version
++    }
++}
++
++def rustlsPlatformVerifierVersion = providers.of(RustlsVersion) { spec ->
++    spec.parameters.lockFile.set(rootProject.layout.projectDirectory.file("../../Cargo.lock"))
++}
++
++configurations.configureEach { configuration ->
++    configuration.resolutionStrategy.eachDependency { details ->
++        if (details.requested.group == "org.rustls" && details.requested.name == "rustls-platform-verifier") {
++            details.useVersion(rustlsPlatformVerifierVersion.get())
++        }
++    }
++}
++
+ dependencies {
+     implementation 'io.noties.markwon:core:4.6.2'
++    implementation "org.rustls:rustls-platform-verifier"
+     implementation 'io.noties.markwon:ext-tasklist:4.6.2'
+     implementation 'androidx.exifinterface:exifinterface:1.4.2'
+     implementation fileTree(dir: 'libs', include: ['*.jar'])
+diff --git a/clients/android/app/proguard-rules.pro b/clients/android/app/proguard-rules.pro
+index d9effb1fe..17a1aecb4 100644
+--- a/clients/android/app/proguard-rules.pro
++++ b/clients/android/app/proguard-rules.pro
+@@ -72,3 +72,5 @@
+ #-keepnames class <1>$$serializer { # -keepnames suffices; class is kept when serializer() is kept.
+ #    static <1>$$serializer INSTANCE;
+ #}
++
++-keep, includedescriptorclasses class org.rustls.platformverifier.** { *; }
+diff --git a/clients/android/app/src/main/java/app/lockbook/App.kt b/clients/android/app/src/main/java/app/lockbook/App.kt
+index 59bae1a6e..4a3440749 100644
+--- a/clients/android/app/src/main/java/app/lockbook/App.kt
++++ b/clients/android/app/src/main/java/app/lockbook/App.kt
+@@ -45,6 +45,7 @@ class App : Application() {
+         DynamicColors.applyToActivitiesIfAvailable(this)
+         Timber.plant(Timber.DebugTree())
+         Workspace.init()
++        Lb.initTls(this)
+         Lb.init(filesDir.absolutePath)
+         LbEvents.start()
+ 
+diff --git a/clients/android/build.gradle b/clients/android/build.gradle
+index 6144b0152..c557bd618 100644
+--- a/clients/android/build.gradle
++++ b/clients/android/build.gradle
+@@ -57,6 +57,7 @@ allprojects {
+         google()
+         mavenCentral()
+         maven { url "https://jitpack.io" }
++        maven { url "https://github.com/rustls/rustls-platform-verifier/raw/maven-archive/android-release-support/maven/" }
+     }
+ }
+ 
 diff --git a/libs/content/workspace/Cargo.toml b/libs/content/workspace/Cargo.toml
 index 9919908e5..f9c342a56 100644
 --- a/libs/content/workspace/Cargo.toml
@@ -1261,6 +1350,54 @@ index 9919908e5..f9c342a56 100644
  ] }
  
  [target.'cfg(target_os = "android")'.dependencies]
+diff --git a/libs/lb/lb-java/Cargo.toml b/libs/lb/lb-java/Cargo.toml
+index c6533e0ee..1af7eb0c2 100644
+--- a/libs/lb/lb-java/Cargo.toml
++++ b/libs/lb/lb-java/Cargo.toml
+@@ -9,3 +9,7 @@ crate-type = ["lib", "staticlib", "cdylib"]
+ jni = "0.21.1"
+ lb-rs = { path = "../lb-rs" }
+ serde_json = "1.0.44"
++
++[target.'cfg(target_os = "android")'.dependencies]
++jni_022 = { package = "jni", version = "0.22" }
++rustls-platform-verifier = "0.7"
+diff --git a/libs/lb/lb-java/lib/src/main/java/net/lockbook/Lb.java b/libs/lb/lb-java/lib/src/main/java/net/lockbook/Lb.java
+index ef0bde169..be4090792 100644
+--- a/libs/lb/lb-java/lib/src/main/java/net/lockbook/Lb.java
++++ b/libs/lb/lb-java/lib/src/main/java/net/lockbook/Lb.java
+@@ -8,6 +8,7 @@ public class Lb {
+     public static long eventsReceiver = 0;
+ 
+ 
++    public static native void initTls(Object context);
+     public static native void init(String path) throws LbError;
+     public static native String getDebugInfo() throws LbError;
+ 
+diff --git a/libs/lb/lb-java/src/lib.rs b/libs/lb/lb-java/src/lib.rs
+index 37136967f..bdd19ad40 100644
+--- a/libs/lb/lb-java/src/lib.rs
++++ b/libs/lb/lb-java/src/lib.rs
+@@ -66,6 +66,19 @@ pub extern "system" fn Java_net_lockbook_Lb_init<'local>(
+     }
+ }
+ 
++#[cfg(target_os = "android")]
++#[unsafe(no_mangle)]
++pub extern "system" fn Java_net_lockbook_Lb_initTls<'local>(
++    env: JNIEnv<'local>, _class: JClass<'local>, context: JObject<'local>,
++) {
++    let mut env = unsafe { jni_022::EnvUnowned::from_raw(env.get_raw().cast()) };
++    env.with_env(|env| {
++        let context = unsafe { jni_022::objects::JObject::from_raw(env, context.as_raw().cast()) };
++        rustls_platform_verifier::android::init_with_env(env, context)
++    })
++    .resolve::<jni_022::errors::ThrowRuntimeExAndDefault>()
++}
++
+ #[unsafe(no_mangle)]
+ pub extern "system" fn Java_net_lockbook_Lb_getDebugInfo<'local>(
+     mut env: JNIEnv<'local>, class: JClass<'local>,
 diff --git a/libs/lb/lb-rs/Cargo.toml b/libs/lb/lb-rs/Cargo.toml
 index b333f1b0a..adcc504c8 100644
 --- a/libs/lb/lb-rs/Cargo.toml
