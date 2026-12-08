@@ -1,0 +1,142 @@
+name: tls roots
+
+on:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: lockbook/lockbook ref without the change
+        default: master
+        type: string
+      head:
+        description: lockbook/lockbook ref with the change
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, trust: linux }
+          - { os: ubuntu-24.04-arm, trust: linux }
+          - { os: windows-latest, trust: windows, rustflags: "-l advapi32" }
+          - { os: windows-11-arm, trust: windows, rustflags: "-l advapi32" }
+          - { os: macos-latest, trust: macos }
+          - { os: macos-15-intel, trust: macos }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
+      RUSTFLAGS: ${{ matrix.rustflags }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: lockbook/lockbook
+          ref: ${{ inputs.base }}
+          path: base
+
+      - uses: actions/checkout@v4
+        with:
+          repository: lockbook/lockbook
+          ref: ${{ inputs.head }}
+          path: head
+
+      - name: Record revisions
+        run: |
+          {
+            echo "base \`$(git -C base rev-parse HEAD)\` head \`$(git -C head rev-parse HEAD)\` on ${{ matrix.os }}"
+          } >> "$GITHUB_STEP_SUMMARY"
+          rustc -vV
+
+      - name: Install system dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config cmake libfontconfig1-dev
+
+      - name: Build base CLI
+        working-directory: base
+        run: |
+          ext=""; [ "$RUNNER_OS" = Windows ] && ext=.exe
+          cargo build --release --locked -p lockbook
+          mkdir -p ../bin/base && cp "$CARGO_TARGET_DIR/release/lockbook$ext" ../bin/base/
+
+      - name: Build head CLI, server and probe
+        working-directory: head
+        run: |
+          ext=""; [ "$RUNNER_OS" = Windows ] && ext=.exe
+          mkdir -p libs/lb/lb-rs/examples ../bin/head
+          cp ../probes/roots_probe.rs libs/lb/lb-rs/examples/
+          cargo build --release --locked -p lockbook
+          cargo build --release --locked -p lockbook-server
+          cargo build --release --locked -p lb-rs --example roots_probe
+          cp "$CARGO_TARGET_DIR/release/lockbook$ext" "$CARGO_TARGET_DIR/release/lockbook-server$ext" "$CARGO_TARGET_DIR/release/examples/roots_probe$ext" ../bin/head/
+          ls -l ../bin/base ../bin/head
+
+      - name: Start server and compare
+        working-directory: head
+        run: |
+          set -o pipefail
+          ext=""; [ "$RUNNER_OS" = Windows ] && ext=.exe
+          T="$RUNNER_TEMP"; command -v cygpath >/dev/null && T=$(cygpath -m "$T")
+          BIN="$GITHUB_WORKSPACE/bin"; command -v cygpath >/dev/null && BIN=$(cygpath -m "$BIN")
+          set -a; . server/local.env; set +a
+          export INDEX_DB_LOCATION="$T/lbdev" FILES_PATH="$T/lbdev/docs" LOG_PATH="$T"
+          export STRIPE_SIGNING_SECRET=whsec_placeholder RUST_MIN_STACK=33554432
+          mkdir -p "$FILES_PATH"
+          "$BIN/head/lockbook-server$ext" > "$T/server.txt" 2>&1 &
+          curl -s --retry 60 --retry-connrefused --retry-delay 2 http://localhost:8000/get-build-info; echo
+          bash "$GITHUB_WORKSPACE/scripts/tls-roots.sh" "$T/run" "$BIN/base/lockbook$ext" "$BIN/head/lockbook$ext" "$BIN/head/roots_probe$ext" http://localhost:8000 8443 ${{ matrix.trust }} | tee "$GITHUB_WORKSPACE/result.txt"
+
+      - name: Summarize
+        if: always()
+        run: |
+          {
+            echo '```'
+            cat result.txt 2>/dev/null
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          cp "$RUNNER_TEMP/server.txt" server.txt 2>/dev/null || true
+
+      - name: Upload result and binaries
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tls-roots-${{ matrix.os }}
+          path: |
+            result.txt
+            server.txt
+            bin/
+          if-no-files-found: ignore
+
+  android:
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [aarch64-linux-android, armv7-linux-androideabi, i686-linux-android, x86_64-linux-android]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: lockbook/lockbook
+          ref: ${{ inputs.head }}
+
+      - name: Build the Android library as lbdev does
+        working-directory: libs/content/workspace-ffi
+        run: |
+          rustup target add ${{ matrix.target }}
+          cargo install cargo-ndk --locked
+          export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          cargo ndk --target ${{ matrix.target }} --platform 22 -- build --release --locked
+          ls -l ../../../target/${{ matrix.target }}/release/libworkspace.so
