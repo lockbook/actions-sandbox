@@ -29,6 +29,7 @@ expect() {
     fails=$((fails + 1))
   fi
   tail -n 4 last.txt | sed 's/^/    /'
+  grep -m 3 -A 2 -i "panicked" last.txt | cut -c1-400 | sed 's/^/    | /' || true
 }
 
 echo "== plain http, both builds"
@@ -98,6 +99,8 @@ expect ok "trusted head account status" lb tls1-head "$HEAD" account status
 
 echo "== SSL_CERT_FILE pointing nowhere: head still works"
 SSL_CERT_FILE="$W/missing.pem" expect ok "head sync, missing SSL_CERT_FILE" lb http-head "$HEAD" sync
+SSL_CERT_FILE="$W/missing.pem" expect ok "head list, missing SSL_CERT_FILE" lb http-head "$HEAD" list
+SSL_CERT_FILE="$W/missing.pem" expect ok "base list, missing SSL_CERT_FILE" lb http-base "$BASE" list
 
 echo "== timings over plain http, alternating builds"
 unset SSL_CERT_FILE
