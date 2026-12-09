@@ -47,57 +47,28 @@ expect_ok "list" h list -p -R /
 expect_ok "debug validate" h debug validate
 expect_ok "account status" h account status
 
-stress() { # label mode build
-  local label=$1 mode=$2 build=$3
-  local d="$W/stress-$label" d2="$W/stress-$label-second" errs="$W/stress-$label.err"
-  mkdir -p "$d" "$d2"; : > "$errs"
-  say "== 8 writers and a syncer on one data folder: $label"
-  lb "$mode" "$build" "$d" account new "s$RANDOM$RANDOM" --api_url="$API_URL" > /dev/null 2>>"$errs" || echo "account new failed" >> "$errs"
-  lb "$mode" "$build" "$d" new /stress/ > /dev/null 2>>"$errs" || echo "new failed" >> "$errs"
-  local start=$SECONDS
-  for w in 1 2 3 4 5 6 7 8; do
-    (
-      for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
-        echo "w$w i$i body" | lb "$mode" "$build" "$d" write "/stress/w$w/f$i.md" > /dev/null 2>>"$errs" || echo "write w$w f$i failed" >> "$errs"
-        echo "shared from w$w i$i" | lb "$mode" "$build" "$d" write /stress/shared.md > /dev/null 2>>"$errs" || echo "shared write w$w i$i failed" >> "$errs"
-      done
-    ) &
-  done
-  (
-    for s in 1 2 3 4 5 6 7 8; do
-      lb "$mode" "$build" "$d" sync > /dev/null 2>>"$errs" || echo "sync $s failed" >> "$errs"
-      sleep 0.5
-    done
-  ) &
-  wait
-  say "INFO $label: writers and syncer took $((SECONDS-start)) s"
-  [ -s "$errs" ] && no "$label: no command failed: $(sort "$errs" | uniq -c | head -5 | tr '\n' ' ' | cut -c1-300)" || ok "$label: no command failed"
-  expect_ok "$label: final sync" lb "$mode" "$build" "$d" sync
-  expect_ok "$label: debug validate" lb "$mode" "$build" "$d" debug validate
-  local n; n=$(lb "$mode" "$build" "$d" list -p -R /stress 2>/dev/null | grep -c '\.md$')
-  [ "$n" = 97 ] && ok "$label: 97 documents listed" || no "$label: 97 documents listed, got $n"
-  local bad=0
-  for w in 1 2 3 4 5 6 7 8; do for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
-    [ "$(lb "$mode" "$build" "$d" cat "/stress/w$w/f$i.md" 2>&1)" = "w$w i$i body" ] || bad=$((bad+1))
-  done; done
-  [ "$bad" = 0 ] && ok "$label: all 96 documents hold what their writer wrote" || no "$label: $bad of 96 documents differ"
-  local shared; shared=$(lb "$mode" "$build" "$d" cat /stress/shared.md 2>&1)
-  echo "$shared" | grep -qE '^shared from w[1-8] i[0-9]+$' && ok "$label: shared document holds one writer's text" || no "$label: shared document is [$shared]"
-  lb none "$build" "$d" account export --skip-check 2>/dev/null | LOCKBOOK_PATH="$d2" "$BIN/$build/lockbook" account import --api_url="$API_URL" > /dev/null 2>&1
-  expect_ok "$label: second device syncs" lb none "$build" "$d2" sync
-  n=$(lb none "$build" "$d2" list -p -R /stress 2>/dev/null | grep -c '\.md$')
-  [ "$n" = 97 ] && ok "$label: second device lists 97 documents" || no "$label: second device lists 97 documents, got $n"
-  bad=0
-  for w in 1 2 3 4 5 6 7 8; do for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
-    [ "$(lb none "$build" "$d2" cat "/stress/w$w/f$i.md" 2>&1)" = "w$w i$i body" ] || bad=$((bad+1))
-  done; done
-  [ "$bad" = 0 ] && ok "$label: second device has all 96 documents intact" || no "$label: second device, $bad of 96 documents differ"
-  [ "$(lb none "$build" "$d2" cat /stress/shared.md 2>&1)" = "$shared" ] && ok "$label: second device has the same shared document" || no "$label: second device's shared document differs"
-  expect_ok "$label: second device debug validate" lb none "$build" "$d2" debug validate
+round() { # label build mode syncer
+  local label=$1 build=$2 mode=$3 syncer=$4 line
+  if [ "$mode" = none ]; then line=$(bash "$HERE/stress-round.sh" "$BIN/$build/lockbook" "$W/rounds" "$label" 0 "$syncer" 2>&1)
+  else line=$(LB_WRAP="python3 $HERE/deny-unix.py $mode" bash "$HERE/stress-round.sh" "$BIN/$build/lockbook" "$W/rounds" "$label" 0 "$syncer" 2>&1); fi
+  say "INFO $line"
+  if [ "$syncer" = 0 ]; then
+    echo "$line" | grep -q "write errs 0, shared-write errs 0, sync errs 0 | final sync exit 0 | validate: clean" && echo "$line" | grep -q "listed 97/97, lost 0/96, shared ok | second device: listed 97/97, lost 0/96, shared same" && ok "$label: nothing lost, both devices agree" || no "$label: see the line above"
+  fi
 }
-stress "base, sockets allowed" none base
-stress "head, sockets allowed" none head
-stress "head, AF_UNIX refused" socket head
+mkdir -p "$W/rounds"
+say "== 8 writers on one data folder, synced afterwards"
+for r in 1 2; do
+  round "base-sockets-allowed-$r" base none 0
+  round "head-sockets-allowed-$r" head none 0
+  round "head-unix-refused-$r" head socket 0
+done
+say "== 8 writers and a concurrent syncer on one data folder"
+for r in 1 2 3 4; do
+  round "sync-base-sockets-allowed-$r" base none 1
+  round "sync-head-sockets-allowed-$r" head none 1
+  round "sync-head-unix-refused-$r" head socket 1
+done
 
 say "== lb-rs integration tests, head"
 for mode in none socket; do

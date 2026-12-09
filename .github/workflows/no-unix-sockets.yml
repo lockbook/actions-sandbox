@@ -97,6 +97,5 @@ jobs:
           name: no-unix-sockets-${{ matrix.os }}
           path: |
             out
-            bin/base/lockbook
-            bin/head/lockbook
+            bin
           if-no-files-found: ignore
