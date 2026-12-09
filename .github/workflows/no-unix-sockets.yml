@@ -86,9 +86,14 @@ jobs:
           "$BIN/head/lockbook-server" > "$T/server.txt" 2>&1 &
           curl -s --retry 60 --retry-connrefused --retry-delay 2 http://localhost:8000/get-build-info; echo
           bash "$GITHUB_WORKSPACE/scripts/no-unix-sockets.sh" "$BIN" "$T/work" "$PWD/libs/lb/lb-rs"
-          { echo '```'; cat "$T/work/result.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          mkdir -p "$GITHUB_WORKSPACE/out" && cp "$T/work/result.txt" "$T"/work/tests-*.txt "$T"/work/*.err "$T/server.txt" "$GITHUB_WORKSPACE/out/" 2>/dev/null
           grep -q '^failures: 0$' "$T/work/result.txt"
+
+      - name: Collect results
+        if: always()
+        run: |
+          T="$RUNNER_TEMP"
+          { echo '```'; cat "$T/work/result.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p out && cp "$T/work/result.txt" "$T"/work/tests-*.txt "$T"/work/rounds/*.err "$T/server.txt" out/ 2>/dev/null || true
 
       - name: Upload results
         if: always()

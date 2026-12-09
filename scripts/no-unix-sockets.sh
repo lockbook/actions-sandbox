@@ -73,7 +73,8 @@ done
 say "== lb-rs integration tests, head"
 for mode in none socket; do
   log="$W/tests-$mode.txt"
-  ( cd "$LBRS" && deny "$mode" "$BIN/head/integration" > "$log" 2>&1 )
+  ( cd "$LBRS" && timeout 900 python3 "$HERE/deny-unix.py" "$mode" "$BIN/head/integration" > "$log" 2>&1 ); code=$?
+  [ "$code" = 124 ] && say "INFO tests, mode $mode: stopped after 15 minutes; still running: $(grep -E 'has been running for over' "$log" | awk '{print $2}' | sort -u | tr '\n' ' ')"
   say "INFO tests, mode $mode: $(grep -E '^test result' "$log" | tail -1)"
   grep -E '^test .* FAILED$' "$log" | sed 's/^/INFO   /' | tee -a "$R"
 done
