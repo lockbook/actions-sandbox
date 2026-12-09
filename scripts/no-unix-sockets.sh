@@ -49,8 +49,7 @@ expect_ok "account status" h account status
 
 round() { # label build mode syncer
   local label=$1 build=$2 mode=$3 syncer=$4 line
-  if [ "$mode" = none ]; then line=$(bash "$HERE/stress-round.sh" "$BIN/$build/lockbook" "$W/rounds" "$label" 0 "$syncer" 2>&1)
-  else line=$(LB_WRAP="python3 $HERE/deny-unix.py $mode" bash "$HERE/stress-round.sh" "$BIN/$build/lockbook" "$W/rounds" "$label" 0 "$syncer" 2>&1); fi
+  line=$(LB_WRAP="python3 $HERE/deny-unix.py $mode" bash "$HERE/stress-round.sh" "$BIN/$build/lockbook" "$W/rounds" "$label" 0 "$syncer" 2>&1)
   say "INFO $line"
   if [ "$syncer" = 0 ]; then
     echo "$line" | grep -q "write errs 0, shared-write errs 0, sync errs 0 | final sync exit 0 | validate: clean" && echo "$line" | grep -q "listed 97/97, lost 0/96, shared ok | second device: listed 97/97, lost 0/96, shared same" && ok "$label: nothing lost, both devices agree" || no "$label: see the line above"
@@ -64,12 +63,13 @@ for r in 1 2; do
   round "head-unix-refused-$r" head socket 0
 done
 say "== 8 writers and a concurrent syncer on one data folder"
-for r in 1 2 3 4; do
+for r in $(seq 1 "${ROUNDS:-4}"); do
   round "sync-base-sockets-allowed-$r" base none 1
   round "sync-head-sockets-allowed-$r" head none 1
   round "sync-head-unix-refused-$r" head socket 1
 done
 
+if [ "${RUN_TESTS:-true}" = true ]; then
 say "== lb-rs integration tests, head"
 for mode in none socket; do
   log="$W/tests-$mode.txt"
@@ -78,11 +78,13 @@ for mode in none socket; do
   say "INFO tests, mode $mode: $(grep -E '^test result' "$log" | tail -1)"
   grep -E '^test .* FAILED$' "$log" | sed 's/^/INFO   /' | tee -a "$R"
 done
-expected="ipc_notification_tests::a_writer_process_notifies_before_closing_its_log_and_before_exit ipc_notification_tests::only_local_commits_send_notifications ipc_notification_tests::socket_notifications_catch_up_without_a_caller_transaction"
+expected="import_export_file_tests::import_ignores_what_isnt_a_file ipc_notification_tests::a_writer_process_notifies_before_closing_its_log_and_before_exit ipc_notification_tests::only_local_commits_send_notifications ipc_notification_tests::socket_notifications_catch_up_without_a_caller_transaction"
 got=$(grep -E '^test .* FAILED$' "$W/tests-socket.txt" | awk '{print $2}' | sort | tr '\n' ' ' | sed 's/ $//')
 grep -qE '^test result: ok' "$W/tests-none.txt" && ok "every test passes with sockets allowed" || no "every test passes with sockets allowed"
-[ "$got" = "$expected" ] && ok "with AF_UNIX refused only the three socket notification tests fail" || no "with AF_UNIX refused the failures are [$got]"
+[ "$got" = "$expected" ] && ok "with AF_UNIX refused only the four tests that create a Unix socket themselves fail" || no "with AF_UNIX refused the failures are [$got]"
 grep -qE '^test ipc_notification_tests::init_succeeds_without_a_notification_socket \.\.\. ok' "$W/tests-socket.txt" && ok "the new test passes with AF_UNIX refused" || no "the new test passes with AF_UNIX refused"
+
+fi
 
 say "passes: $pass"
 say "failures: $fail"

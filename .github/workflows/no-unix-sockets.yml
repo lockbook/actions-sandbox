@@ -15,6 +15,14 @@ on:
         description: file under patches/ to apply to head
         type: string
         default: ipc-optional.patch
+      rounds:
+        description: stress rounds with a concurrent syncer, per configuration
+        type: string
+        default: "4"
+      tests:
+        description: run the lb-rs integration tests
+        type: boolean
+        default: true
       matrix:
         description: runners
         type: string
@@ -35,6 +43,8 @@ jobs:
       CARGO_TERM_COLOR: always
       CARGO_TARGET_DIR: ${{ github.workspace }}/target
       API_URL: http://localhost:8000
+      ROUNDS: ${{ inputs.rounds }}
+      RUN_TESTS: ${{ inputs.tests }}
     steps:
       - uses: actions/checkout@v4
 
