@@ -1,0 +1,47 @@
+diff --git a/libs/lb/lb-rs/src/service/documents.rs b/libs/lb/lb-rs/src/service/documents.rs
+index 53b6b05f8..1919c7c32 100644
+--- a/libs/lb/lb-rs/src/service/documents.rs
++++ b/libs/lb/lb-rs/src/service/documents.rs
+@@ -203,8 +203,8 @@ impl<S: Server, D: LocalDocuments> Lb<S, D> {
+         }
+     }
+ 
+-    pub(crate) async fn cleanup(&self) -> LbResult<()> {
+-        let tx = self.ro_tx().await;
++    pub async fn cleanup(&self) -> LbResult<()> {
++        let mut tx = self.begin_tx().await;
+         let db = tx.db();
+ 
+         let tree = db.base_metadata.stage(&db.local_metadata);
+@@ -219,7 +219,7 @@ impl<S: Server, D: LocalDocuments> Lb<S, D> {
+ 
+         self.docs.retain(file_hmacs).await?;
+ 
+-        drop(tx);
++        tx.end();
+ 
+         Ok(())
+     }
+diff --git a/libs/lb/lb-rs/tests/integration/document_ipc_tests.rs b/libs/lb/lb-rs/tests/integration/document_ipc_tests.rs
+index b222e1984..e5e23aebc 100644
+--- a/libs/lb/lb-rs/tests/integration/document_ipc_tests.rs
++++ b/libs/lb/lb-rs/tests/integration/document_ipc_tests.rs
+@@ -61,3 +61,18 @@ async fn missing_version_is_fetched_from_the_server_after_catch_up() {
+ 
+     assert_eq!(core.read_document(id, false).await.unwrap(), b"content");
+ }
++
++#[tokio::test]
++async fn cleanup_keeps_a_document_another_instance_just_wrote() {
++    if test_utils::without_server() {
++        return;
++    }
++    let writer = test_core_with_account().await;
++    let cleaner = Lb::init(writer.config.clone()).await.unwrap();
++    let id = writer.create_at_path("doc.md").await.unwrap().id;
++    writer.write_document(id, b"new").await.unwrap();
++
++    cleaner.cleanup().await.unwrap();
++
++    assert_eq!(writer.read_document(id, false).await.unwrap(), b"new");
++}
