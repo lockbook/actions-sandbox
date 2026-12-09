@@ -1,0 +1,58 @@
+diff --git a/libs/lb/lb-rs/src/lib.rs b/libs/lb/lb-rs/src/lib.rs
+index 2b3cae3cd..08024482b 100644
+--- a/libs/lb/lb-rs/src/lib.rs
++++ b/libs/lb/lb-rs/src/lib.rs
+@@ -77,7 +77,10 @@ impl Lb {
+         let ipc = if config.read_only {
+             None
+         } else {
+-            Some(Arc::new(Ipc::new(&db, config.background_work)?))
++            Ipc::new(&db, config.background_work)
++                .inspect_err(|error| warn!(?error, "could not set up database notifications"))
++                .ok()
++                .map(Arc::new)
+         };
+         #[cfg(not(any(target_family = "wasm", target_os = "ios")))]
+         let sync_lock = Some(Path::new(&config.writeable_path).join("sync.lock"));
+diff --git a/libs/lb/lb-rs/tests/integration/ipc_notification_tests.rs b/libs/lb/lb-rs/tests/integration/ipc_notification_tests.rs
+index 44ffc3729..23dc0c3ac 100644
+--- a/libs/lb/lb-rs/tests/integration/ipc_notification_tests.rs
++++ b/libs/lb/lb-rs/tests/integration/ipc_notification_tests.rs
+@@ -1,5 +1,7 @@
+ use std::env;
++use std::fs;
+ use std::io::{self, Read};
++use std::path::Path;
+ use std::process::{self, Stdio};
+ use std::time::Duration;
+ 
+@@ -122,7 +124,6 @@ fn ipc_writer_process() {
+ #[tokio::test]
+ async fn only_local_commits_send_notifications() {
+     use std::os::unix::net::UnixDatagram;
+-    use std::path::Path;
+ 
+     let core = test_core().await;
+     let peer =
+@@ -148,3 +149,21 @@ async fn only_local_commits_send_notifications() {
+     assert_eq!(core.ro_tx().await.db().last_synced.as_ref(), Some(&456));
+     assert_eq!(peer.recv(&mut [0]).unwrap_err().kind(), io::ErrorKind::WouldBlock);
+ }
++
++#[tokio::test]
++async fn init_succeeds_without_a_notification_socket() {
++    let mut config = test_config();
++    config.background_work = true;
++    let database = Path::new(&config.writeable_path).join("CoreV5");
++    fs::create_dir_all(&database).unwrap();
++    fs::write(database.join("ipc"), []).unwrap();
++
++    let writer = Lb::init(config.clone()).await.unwrap();
++    let reader = Lb::init(config).await.unwrap();
++    let mut tx = writer.begin_tx().await;
++    tx.db().last_synced.replace(123).unwrap();
++    tx.end();
++
++    reader.begin_tx().await.end();
++    assert_eq!(reader.ro_tx().await.db().last_synced.as_ref(), Some(&123));
++}

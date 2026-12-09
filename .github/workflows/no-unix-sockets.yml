@@ -1,0 +1,102 @@
+name: no unix sockets
+
+on:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: lockbook/lockbook ref without the change
+        default: master
+        type: string
+      head:
+        description: lockbook/lockbook ref with the change
+        default: master
+        type: string
+      patch:
+        description: file under patches/ to apply to head
+        type: string
+        default: ipc-optional.patch
+      matrix:
+        description: runners
+        type: string
+        default: '["ubuntu-latest","ubuntu-24.04-arm"]'
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(inputs.matrix) }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
+      API_URL: http://localhost:8000
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: lockbook/lockbook
+          ref: ${{ inputs.base }}
+          path: base
+
+      - uses: actions/checkout@v4
+        with:
+          repository: lockbook/lockbook
+          ref: ${{ inputs.head }}
+          path: head
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config cmake libfontconfig1-dev python3-seccomp
+          echo "base \`$(git -C base rev-parse HEAD)\` head \`$(git -C head rev-parse HEAD)\` + ${{ inputs.patch }} on ${{ matrix.os }}" >> "$GITHUB_STEP_SUMMARY"
+          uname -a
+
+      - name: Build base CLI
+        working-directory: base
+        run: |
+          cargo build --release --locked -p lockbook
+          mkdir -p ../bin/base && cp "$CARGO_TARGET_DIR/release/lockbook" ../bin/base/
+
+      - name: Build head CLI, server and tests
+        working-directory: head
+        run: |
+          set -o pipefail
+          mkdir -p ../bin/head
+          [ -n "${{ inputs.patch }}" ] && git apply "../patches/${{ inputs.patch }}" && git diff --stat
+          cargo build --release --locked -p lockbook -p lockbook-server
+          cp "$CARGO_TARGET_DIR/release/lockbook" "$CARGO_TARGET_DIR/release/lockbook-server" ../bin/head/
+          cargo test --release --locked -p lb-rs --test integration --no-run 2>&1 | tee ../build-tests.log
+          cp "$(grep -oE '\([^)]*deps/integration-[0-9a-f]+\)' ../build-tests.log | tr -d '()' | tail -1)" ../bin/head/integration
+          ls -l ../bin/base ../bin/head
+
+      - name: Start server and run
+        working-directory: head
+        run: |
+          T="$RUNNER_TEMP"; BIN="$GITHUB_WORKSPACE/bin"
+          set -a; . server/local.env; set +a
+          export INDEX_DB_LOCATION="$T/lbdev" FILES_PATH="$T/lbdev/docs" LOG_PATH="$T"
+          export STRIPE_SIGNING_SECRET=whsec_placeholder RUST_MIN_STACK=33554432
+          mkdir -p "$FILES_PATH" "$T/work"
+          "$BIN/head/lockbook-server" > "$T/server.txt" 2>&1 &
+          curl -s --retry 60 --retry-connrefused --retry-delay 2 http://localhost:8000/get-build-info; echo
+          bash "$GITHUB_WORKSPACE/scripts/no-unix-sockets.sh" "$BIN" "$T/work" "$PWD/libs/lb/lb-rs"
+          { echo '```'; cat "$T/work/result.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p "$GITHUB_WORKSPACE/out" && cp "$T/work/result.txt" "$T"/work/tests-*.txt "$T"/work/*.err "$T/server.txt" "$GITHUB_WORKSPACE/out/" 2>/dev/null
+          grep -q '^failures: 0$' "$T/work/result.txt"
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: no-unix-sockets-${{ matrix.os }}
+          path: |
+            out
+            bin/base/lockbook
+            bin/head/lockbook
+          if-no-files-found: ignore
